@@ -345,21 +345,33 @@ namespace WpfAppPR4.Services
             }
             catch { return new List<PickupPointDto>(); }
         }
-        public async Task<List<ProductReviewDto>> GetProductReviewsAsync(int productId)
+        public async Task<List<Review>> GetProductReviewsAsync(int productId)
         {
             try
             {
                 var response = await _httpClient.GetAsync($"/api/products/reviews/{productId}");
-                if (!response.IsSuccessStatusCode) return new List<ProductReviewDto>();
+                if (!response.IsSuccessStatusCode) return new List<Review>();
 
                 var content = await response.Content.ReadAsStringAsync();
-                return JsonConvert.DeserializeObject<List<ProductReviewDto>>(content) ?? new List<ProductReviewDto>();
+                return JsonConvert.DeserializeObject<List<Review>>(content) ?? new List<Review>();
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"Ошибка загрузки отзывов: {ex.Message}");
-                return new List<ProductReviewDto>();
+                return new List<Review>();
             }
+        }
+        public async Task<Product> GetProductByIdAsync(int productId)
+        {
+            try
+            {
+                var response = await _httpClient.GetAsync($"/api/products/{productId}"); // Убедись, что такой маршрут есть в API
+                if (!response.IsSuccessStatusCode) return null;
+
+                var content = await response.Content.ReadAsStringAsync();
+                return JsonConvert.DeserializeObject<Product>(content);
+            }
+            catch { return null; }
         }
         public async Task<bool> PostReviewAsync(object reviewData)
         {
@@ -444,18 +456,7 @@ namespace WpfAppPR4.Services
             }
         }
         // Метод для получения одного товара по ID (для отображения названия)
-        public async Task<Product> GetProductByIdAsync(int productId)
-        {
-            try
-            {
-                var response = await _httpClient.GetAsync($"/api/products/{productId}"); // Убедись, что такой маршрут есть в API
-                if (!response.IsSuccessStatusCode) return null;
-
-                var content = await response.Content.ReadAsStringAsync();
-                return JsonConvert.DeserializeObject<Product>(content);
-            }
-            catch { return null; }
-        }
+        
 
         // Метод для отправки отзыва
         // WpfAppPR4/Services/ApiService.cs
@@ -490,6 +491,22 @@ namespace WpfAppPR4.Services
             {
                 System.Diagnostics.Debug.WriteLine($"КРИТИЧЕСКАЯ ОШИБКА: {ex.Message}");
                 return false;
+            }
+        }
+        public async Task<List<Review>> GetReviewsByProductAsync(int productId)
+        {
+            try
+            {
+                var response = await _httpClient.GetAsync($"/api/r/by-product/{productId}");
+                if (!response.IsSuccessStatusCode) return new List<Review>();
+
+                var content = await response.Content.ReadAsStringAsync();
+                return JsonConvert.DeserializeObject<List<Review>>(content) ?? new List<Review>();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Ошибка загрузки отзывов: {ex.Message}");
+                return new List<Review>();
             }
         }
     }

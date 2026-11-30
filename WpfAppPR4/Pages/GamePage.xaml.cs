@@ -50,10 +50,20 @@ namespace WpfAppPR4.Pages
             RatingText.Text = product.Rating.ToString("F1");
             GameImage.Source = new System.Windows.Media.Imaging.BitmapImage(new Uri(product.Image, UriKind.RelativeOrAbsolute));
 
-            var reviews = await _apiService.GetProductReviewsAsync(product.Id);
+            //var reviews = await _apiService.GetProductReviewsAsync(product.Id);
+            //ReviewsList.ItemsSource = reviews;
+            LoadReviews();
+            LoadFreshData(product.Id);
+        }
+        private async void LoadReviews()
+        {
+            if (_currentProduct.Id == 0) return;
+
+            var api = new ApiService();
+            var reviews = await api.GetReviewsByProductAsync(_currentProduct.Id);
+
             ReviewsList.ItemsSource = reviews;
         }
-
         private void Back_Click(object sender, RoutedEventArgs e)
         {
             NavigationService.Navigate(new StartPage());
@@ -153,6 +163,26 @@ namespace WpfAppPR4.Pages
                     MessageBoxButton.OK,
                     MessageBoxImage.Error
                 );
+            }
+        }
+        private async void LoadFreshData(int productId)
+        {
+            var api = new ApiService();
+
+            // Получаем товар заново, чтобы забрать обновленный Rating из БД
+            var freshProduct = await api.GetProductByIdAsync(productId);
+
+            if (freshProduct != null)
+            {
+                TitleText.Text = freshProduct.Name;
+                DescText.Text = freshProduct.Description;
+                PriceText.Text = $"{freshProduct.Price} руб.";
+
+                // Обновляем отображение рейтинга
+                RatingText.Text = freshProduct.Rating.ToString("F1");
+
+                // Также загружаем список текстов отзывов
+                LoadReviews();
             }
         }
     }

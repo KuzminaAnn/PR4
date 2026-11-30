@@ -41,13 +41,12 @@
                             <StackPanel>
                                 <!-- Имя и рейтинг -->
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="{Binding UserName}" FontSize="16"/>
+                                    <TextBlock Text="{Binding UserName}" FontSize="16" Margin="5"/>
                                     <TextBlock Text="{Binding Rating}" FontSize="16"/>
-                                    <TextBlock Text="{Binding Date, StringFormat={}{0:dd.MM.yyyy}}" Margin="5" FontSize="15"/>
                                 </StackPanel>
 
                                 <!-- Текст отзыва -->
-                                <TextBlock Text="{Binding Text}" TextWrapping="Wrap" Margin="5" FontSize="15"/>
+                                <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Margin="5" FontSize="15"/>
                             </StackPanel>
                         </Border>
                     </DataTemplate>

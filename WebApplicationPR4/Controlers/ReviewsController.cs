@@ -38,9 +38,7 @@ namespace WebApplicationPR4.Controlers
                     Idproduct = request.IdProduct,
                     Description = request.Text ?? "", // Заполняем описание текстом отзыва
                     Rating = request.Rating,
-                    IsFreezing = false, // По умолчанию отзыв не заморожен
-                    UserName = null,    // Эти поля обычно заполняются через навигацию, но если они в таблице:
-                    ProductName = null  // Лучше оставить их null, если они не используются для хранения
+                    IsFreezing = false // По умолчанию отзыв не заморожен
                 };
 
                 _context.Reviews.Add(review);
